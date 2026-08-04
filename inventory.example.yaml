@@ -1,0 +1,35 @@
+# Inventory is version-controlled infrastructure data. Credentials are read
+# from environment variables so that passwords never have to enter this file.
+defaults:
+  protocol: ssh
+  port: 22
+  timeout: 15
+  username: "${NETOPS_USERNAME}"
+  password: "${NETOPS_PASSWORD}"
+  inspection_commands:
+    - show version
+    - show interfaces status
+
+groups:
+  ale:
+    device_type: alcatel_aos
+    inspection_commands:
+      - show system
+      - show health
+    backup_command: show configuration snapshot
+  cisco:
+    device_type: cisco_ios
+    backup_command: show running-config
+
+devices:
+  - name: core-switch-01
+    host: 192.0.2.10
+    group: ale
+
+  - name: distribution-switch-01
+    host: 192.0.2.20
+    group: cisco
+    # Device values override group and default values.
+    inspection_commands:
+      - show version
+      - show ip interface brief
